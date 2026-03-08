@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Para Mi Reina</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul: #00AEEF; --rosa: #EF4089; --amarillo: #F9D800; --naranja: #F58220; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Fredoka One', cursive; overflow: hidden; background: #eee; }
+        
+        #game-container { height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; text-align: center; color: white; transition: background 0.5s; }
+        
+        .instrucciones { position: absolute; top: 20px; font-size: 1.2em; width: 90%; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        .target { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
+        
+        /* Pantalla Final */
+        #final-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 1000; overflow: hidden; flex-direction: column; align-items: center; justify-content: center; }
+        .main-msg { font-size: 2.2em; color: var(--azul); z-index: 1001; background: white; padding: 10px; border-radius: 20px; border: 4px solid var(--rosa); }
+        .falling-text { position: absolute; white-space: nowrap; font-size: 1.3em; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh); } }
+        
+        /* Estilos de elementos de juego */
+        .btn-play { padding: 15px 30px; font-size: 1.5em; border: none; border-radius: 50px; background: white; color: var(--azul); margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="instrucciones" id="inst">¡Toca a Pocoyó para empezar!</div>
+    <div id="play-area" style="width: 100%; height: 80%; position: relative;">
+        <button class="btn-play" onclick="nextLevel()">¡EMPEZAR! 🎮</button>
+    </div>
+</div>
+
+<div id="final-screen">
+    <div class="main-msg">¡FELIZ DÍA DE LA MUJER! 🌸</div>
+</div>
+
+<script>
+    let level = 0;
+    const container = document.getElementById('game-container');
+    const area = document.getElementById('play-area');
+    const inst = document.getElementById('inst');
+
+    const games = [
+        { name: "Pato Jump", goal: 5, color: "var(--azul)", msg: "¡Atrapa a Pato 5 veces!" },
+        { name: "Elly Color", goal: 1, color: "var(--rosa)", msg: "¡Toca el círculo ROSA rápido!" },
+        { name: "Loula Catch", goal: 3, color: "var(--naranja)", msg: "¡Atrapa a Loula (el perrito)!" },
+        { name: "Pocoyo Balloons", goal: 8, color: "var(--azul)", msg: "¡Revienta 8 globos amarillos!" },
+        { name: "Star Collector", goal: 4, color: "#2c3e50", msg: "¡Atrapa las estrellas del cielo!" },
+        { name: "Fast Tap", goal: 10, color: "var(--amarillo)", msg: "¡Toca el centro 10 veces rápido!" },
+        { name: "Hidden Gift", goal: 1, color: "var(--naranja)", msg: "¿Dónde está el regalo? (Búscalo)" },
+        { name: "Love Pop", goal: 5, color: "var(--rosa)", msg: "¡Explota 5 corazones!" },
+        { name: "Color Match", goal: 1, color: "#444", msg: "Toca el botón AZUL" },
+        { name: "The Last Key", goal: 1, color: "var(--azul)", msg: "¡Toca para ver tu sorpresa!" }
+    ];
+
+    let count = 0;
+
+    function nextLevel() {
+        if (level >= games.length) {
+            showFinal();
+            return;
+        }
+        area.innerHTML = '';
+        container.style.backgroundColor = games[level].color;
+        inst.innerText = games[level].msg;
+        count = 0;
+        setupGame();
+    }
+
+    function setupGame() {
+        const goal = games[level].goal;
+        
+        if (level === 5) { // Fast Tap
+            const btn = createElem("⭕", 80, 50, 50);
+            btn.onclick = () => { count++; if(count >= goal) { level++; nextLevel(); } };
+            area.appendChild(btn);
+            return;
+        }
+
+        for (let i = 0; i < (level === 3 ? 8 : 1); i++) {
+            spawnTarget();
+        }
+    }
+
+    function spawnTarget() {
+        const icons = ["🦆", "🐘", "🐶", "🎈", "⭐", "⭕", "🎁", "❤️", "🟦", "✨"];
+        const size = 80;
+        const x = Math.random() * (window.innerWidth - size);
+        const y = Math.random() * (area.offsetHeight - size);
+        
+        const target = createElem(icons[level], size, x, y);
+        
+        target.onclick = () => {
+            count++;
+            target.remove();
+            if (count < games[level].goal) {
+                spawnTarget();
+            } else {
+                level++;
+                setTimeout(nextLevel, 300);
+            }
+        };
+        area.appendChild(target);
+    }
+
+    function createElem(text, size, x, y) {
+        const div = document.createElement('div');
+        div.className = 'target';
+        div.style.width = size + 'px';
+        div.style.height = size + 'px';
+        div.style.left = x + 'px';
+        div.style.top = y + 'px';
+        div.style.fontSize = (size/2) + 'px';
+        div.style.background = "white";
+        div.innerText = text;
+        return div;
+    }
+
+    function showFinal() {
+        document.getElementById('final-screen').style.display = 'flex';
+        const frases = [
+            "Eres la diosa más hermosa", "Mi reina", "Mi todo", "Mi novia", 
+            "eres la mejor novia del mundooooo", "Quiero toda mi vida a tu lado", 
+            "Divina", "Te amo", "Mi vida entera", "La más bella", "Mi amor eterno"
+        ];
+        
+        setInterval(() => {
+            const f = document.createElement('div');
+            f.className = 'falling-text';
+            f.innerText = frases[Math.floor(Math.random() * frases.length)];
+            f.style.left = Math.random() * 80 + 'vw';
+            f.style.top = '-50px';
+            f.style.color = ["#00AEEF", "#EF4089", "#F58220"][Math.floor(Math.random()*3)];
+            f.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.getElementById('final-screen').appendChild(f);
+            setTimeout(() => f.remove(), 5000);
+        }, 400);
+    }
+</script>
+</body>
+</html>
